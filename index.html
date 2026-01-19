@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Arrange the Story</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #cbe8ff, #fef6d8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ---------- FRONT PAGE ---------- */
+#startScreen {
+  position: relative;
+  text-align: center;
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 650px;
+  height: 520px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+}
+
+.front-image {
+  width: 380px;
+  margin: 25px 0;
+  border-radius: 16px;
+}
+
+#startBtn {
+  position: absolute;
+  bottom: 25px;
+  right: 25px;
+  font-size: 28px;
+  padding: 16px 45px;
+  border: none;
+  border-radius: 16px;
+  background: #4caf50;
+  color: white;
+  cursor: pointer;
+}
+
+/* ---------- GAME ---------- */
+#gameScreen {
+  display: none;
+  width: 100%;
+  padding-bottom: 150px;
+  text-align: center;
+}
+
+.images {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  margin: 25px;
+  flex-wrap: wrap;
+}
+
+.images img {
+  width: 190px;
+  height: 140px;
+  border: 3px solid #555;
+  border-radius: 14px;
+  cursor: pointer;
+  background: white;
+}
+
+/* ---------- SLOT GRID (2x2 BIG BOXES) ---------- */
+.slots {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 45px;
+  max-width: 760px;
+  margin: 40px auto;
+}
+
+.slot {
+  width: 320px;
+  height: 240px;
+  border: 5px dashed #888;
+  border-radius: 20px;
+  background: #f5f5f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: 0.3s;
+}
+
+.slot.highlight {
+  border-color: #4caf50;
+  background: #e8fbe8;
+}
+
+.slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 16px;
+}
+
+#result {
+  font-size: 44px;
+  font-weight: bold;
+  margin-top: 20px;
+}
+
+/* ---------- BOTTOM BUTTONS ---------- */
+.bottom-buttons {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background: white;
+  padding: 18px;
+  display: flex;
+  justify-content: center;
+  gap: 35px;
+  box-shadow: 0 -5px 15px rgba(0,0,0,0.25);
+}
+
+button {
+  font-size: 28px;
+  padding: 16px 45px;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+#checkBtn { background: #4caf50; color: white; }
+#resetBtn { background: #ff9800; color: white; }
+
+/* ---------- CONFETTI ---------- */
+.confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  top: -10px;
+  animation: fall 3s linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- FRONT PAGE -->
+<div id="startScreen">
+  <h1>📖 Arrange the Story</h1>
+  <!-- CHANGE FRONT IMAGE HERE -->
+  <img src="https://i.imgur.com/zV4tJoQ.png.png" class="front-image">
+  <p>Click the pictures in the correct order.</p>
+  <button id="startBtn" onclick="startGame()">➡️ Next</button>
+</div>
+
+<!-- GAME -->
+<div id="gameScreen">
+  <h2>Arrange the Story</h2>
+
+  <div class="images" id="imageContainer"></div>
+
+  <div class="slots">
+    <div class="slot"></div>
+    <div class="slot"></div>
+    <div class="slot"></div>
+    <div class="slot"></div>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<div class="bottom-buttons" id="gameButtons" style="display:none;">
+  <button id="checkBtn" onclick="checkAnswer()">✅ Check</button>
+  <button id="resetBtn" onclick="resetGame()">🔄 Reset</button>
+</div>
+
+<!-- AUDIO -->
+<audio id="introSound" src="https://www.soundjay.com/misc/sounds/magic-chime-01.mp3"></audio>
+<audio id="bgMusic" src="https://www.soundjay.com/misc/sounds/magic-chime-02.mp3" loop></audio>
+<audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="wrongSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+const images = [
+  { src: "https://i.imgur.com/Vv39azi.png.jpg", order: 1 },
+  { src: "https://i.imgur.com/hV1lL0L.png.jpg", order: 2 },
+  { src: "https://i.imgur.com/DdzECsA.png.jpg", order: 3 },
+  { src: "https://i.imgur.com/MElBp2x.png.jpg", order: 4 }
+];
+
+const container = document.getElementById("imageContainer");
+
+function startGame() {
+  document.getElementById("introSound").play();
+  setTimeout(() => {
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("gameScreen").style.display = "block";
+    document.getElementById("gameButtons").style.display = "flex";
+    const bg = document.getElementById("bgMusic");
+    bg.volume = 0.3;
+    bg.play();
+    loadImages();
+  }, 1000);
+}
+
+function shuffle(arr) {
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+function loadImages() {
+  container.innerHTML = "";
+  shuffle(images).forEach(img => {
+    const image = document.createElement("img");
+    image.src = img.src;
+    image.dataset.order = img.order;
+    image.onclick = () => placeImage(image);
+    container.appendChild(image);
+  });
+  highlightNext();
+}
+
+function placeImage(image) {
+  const slots = document.querySelectorAll(".slot");
+  for (let slot of slots) {
+    if (!slot.firstChild) {
+      slot.appendChild(image);
+      image.onclick = () => removeImage(image);
+      break;
+    }
+  }
+  highlightNext();
+}
+
+function removeImage(image) {
+  container.appendChild(image);
+  image.onclick = () => placeImage(image);
+  highlightNext();
+}
+
+function highlightNext() {
+  const slots = document.querySelectorAll(".slot");
+  slots.forEach(s => s.classList.remove("highlight"));
+  for (let s of slots) {
+    if (!s.firstChild) {
+      s.classList.add("highlight");
+      break;
+    }
+  }
+}
+
+function checkAnswer() {
+  const slots = document.querySelectorAll(".slot");
+  let correct = true;
+
+  slots.forEach((slot, i) => {
+    if (!slot.firstChild || slot.firstChild.dataset.order != i + 1) {
+      correct = false;
+    }
+  });
+
+  const result = document.getElementById("result");
+
+  if (correct) {
+    document.getElementById("correctSound").play();
+    result.textContent = "✔️ CORRECT!";
+    result.style.color = "green";
+    confetti();
+  } else {
+    document.getElementById("wrongSound").play();
+    result.textContent = "❌ TRY AGAIN!";
+    result.style.color = "red";
+  }
+}
+
+function confetti() {
+  for (let i = 0; i < 120; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = `hsl(${Math.random()*360},100%,50%)`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3000);
+  }
+}
+
+function resetGame() {
+  document.querySelectorAll(".slot").forEach(s => s.innerHTML = "");
+  document.getElementById("result").textContent = "";
+  loadImages();
+}
+</script>
+
+</body>
+</html>
+
